@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@source "../";
 
 @theme {
   --font-display: "Outfit", system-ui, -apple-system, sans-serif;
@@ -22,6 +24,11 @@
     scroll-behavior: smooth;
     color: var(--color-ink);
     background-color: var(--color-canvas);
+  }
+
+  html.dark {
+    color: #E8ECEA;
+    background-color: #0E1311;
   }
 
   h1, h2, h3, h4 {

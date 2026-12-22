@@ -2,8 +2,8 @@ import type { Request, Response, NextFunction } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { adminAuth } from '../lib/firebase-admin.ts';
 import { eq, sql } from 'drizzle-orm';
-import { db } from '../db/index.ts';
-import { users } from '../db/schema.ts';
+import { db } from '../../../database/index.ts';
+import { users } from '../../../database/schema.ts';
 
 export interface DbUser {
   id: number;

@@ -20,7 +20,7 @@ pipeline {
 
         stage('Build & Test Backend (Java / Maven)') {
             steps {
-                dir('backend-java') {
+                dir('backend/java-spring') {
                     sh 'mvn -B clean verify'
                 }
             }
@@ -36,8 +36,8 @@ pipeline {
 
         stage('Build Docker Images') {
             steps {
-                sh "docker build -t ${ECR_REGISTRY}/${BACKEND_REPO}:${IMAGE_TAG} ./backend-java"
-                sh "docker build -t ${ECR_REGISTRY}/${FRONTEND_REPO}:${IMAGE_TAG} -f Dockerfile.frontend ."
+                sh "docker build -t ${ECR_REGISTRY}/${BACKEND_REPO}:${IMAGE_TAG} ./backend/java-spring"
+                sh "docker build -t ${ECR_REGISTRY}/${FRONTEND_REPO}:${IMAGE_TAG} -f frontend/Dockerfile ."
             }
         }
 

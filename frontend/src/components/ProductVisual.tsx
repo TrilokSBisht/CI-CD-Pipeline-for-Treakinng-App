@@ -94,14 +94,14 @@ export function ProductVisual({ src, alt, visualKey = 'mountain', className = ''
 
   return (
     <div
-      className={`w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#ECEFEE] to-[#DFE4E1] text-[#1D3D31] p-6 select-none ${className}`}
+      className={`w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#ECEFEE] to-[#DFE4E1] dark:from-[#1B2420] dark:to-[#131A17] text-[#1D3D31] dark:text-[#84B8A3] p-6 select-none ${className}`}
       role="img"
       aria-label={alt}
     >
       <div className="w-3/4 max-w-[200px] aspect-[4/3]">
         <TechnicalGearSvg kind={visualKey} />
       </div>
-      <span className="mt-2 text-[11px] font-medium tracking-wide text-[#4C5752]">
+      <span className="mt-2 text-[11px] font-medium tracking-wide text-[#4C5752] dark:text-[#9BA8A2]">
         Zanskar Field Series
       </span>
     </div>

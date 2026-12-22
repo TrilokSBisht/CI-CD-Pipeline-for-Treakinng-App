@@ -10,6 +10,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U zanskar -d zanskar_gear"]
       interval: 10s
@@ -27,7 +28,7 @@ services:
 
   backend:
     build:
-      context: ./backend-java
+      context: ./backend/java-spring
       dockerfile: Dockerfile
     container_name: zanskar-backend-java
     depends_on:
@@ -50,7 +51,7 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: Dockerfile.frontend
+      dockerfile: frontend/Dockerfile
     container_name: zanskar-frontend
     depends_on:
       - backend

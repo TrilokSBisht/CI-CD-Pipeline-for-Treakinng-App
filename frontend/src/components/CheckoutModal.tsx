@@ -20,6 +20,9 @@ interface PendingRazorpayState {
   mode: 'live_test' | 'sandbox_test';
 }
 
+const INPUT_CLS =
+  'px-3 py-2 text-sm bg-white dark:bg-[#111714] border border-[#D5DBD7] dark:border-[#2A3631] rounded text-[#141917] dark:text-[#E8ECEA] placeholder:text-[#6B7771] dark:placeholder:text-[#6B7B74] focus:outline-none focus:ring-2 focus:ring-[#1D3D31] dark:focus:ring-[#5FA086]';
+
 export function CheckoutModal({
   open,
   items,
@@ -215,10 +218,10 @@ export function CheckoutModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Checkout">
-      <div className="fixed inset-0 bg-[#141917]/55 backdrop-blur-[1px]" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white rounded-md border border-[#D5DBD7] shadow-2xl">
-        <div className="px-6 py-4 border-b border-[#D5DBD7] flex items-center justify-between sticky top-0 bg-white z-10">
-          <h2 className="text-lg font-semibold text-[#141917]">
+      <div className="fixed inset-0 bg-[#141917]/55 dark:bg-black/70 backdrop-blur-[1px]" onClick={onClose} />
+      <div className="relative z-10 w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-[#161D1A] rounded-md border border-[#D5DBD7] dark:border-[#2A3631] shadow-2xl">
+        <div className="px-6 py-4 border-b border-[#D5DBD7] dark:border-[#2A3631] flex items-center justify-between sticky top-0 bg-white dark:bg-[#161D1A] z-10">
+          <h2 className="text-lg font-semibold text-[#141917] dark:text-[#E8ECEA]">
             {confirmedOrder
               ? 'Order Confirmed'
               : pendingRazorpay
@@ -229,7 +232,7 @@ export function CheckoutModal({
             type="button"
             onClick={onClose}
             aria-label="Close checkout"
-            className="h-9 w-9 flex items-center justify-center rounded-md text-[#4C5752] hover:bg-[#ECEFEE]"
+            className="h-9 w-9 flex items-center justify-center rounded-md text-[#4C5752] dark:text-[#9BA8A2] hover:bg-[#ECEFEE] dark:hover:bg-[#1F2824]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -239,12 +242,12 @@ export function CheckoutModal({
           {confirmedOrder ? (
             <div className="space-y-6">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-7 h-7 text-[#1D3D31] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-7 h-7 text-[#1D3D31] dark:text-[#5FA086] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-xl font-semibold text-[#141917]">
+                  <h3 className="text-xl font-semibold text-[#141917] dark:text-[#E8ECEA]">
                     Order {confirmedOrder.orderNumber} Confirmed
                   </h3>
-                  <p className="mt-1 text-sm text-[#4C5752]">
+                  <p className="mt-1 text-sm text-[#4C5752] dark:text-[#9BA8A2]">
                     {confirmedOrder.paymentMethod === 'RAZORPAY'
                       ? 'Payment signature verified on the server via HMAC-SHA256. Preparing dispatch.'
                       : 'Cash on Delivery confirmed. Please keep exact change ready at delivery.'}
@@ -252,28 +255,28 @@ export function CheckoutModal({
                 </div>
               </div>
 
-              <div className="bg-[#F6F7F6] border border-[#D5DBD7] rounded-md p-4 space-y-2 text-sm">
+              <div className="bg-[#F6F7F6] dark:bg-[#111714] border border-[#D5DBD7] dark:border-[#2A3631] rounded-md p-4 space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-[#4C5752]">Tracking Reference</span>
-                  <span className="font-mono font-medium text-[#141917]">
+                  <span className="text-[#4C5752] dark:text-[#9BA8A2]">Tracking Reference</span>
+                  <span className="font-mono font-medium text-[#141917] dark:text-[#E8ECEA]">
                     {confirmedOrder.trackingNumber ?? 'Assigning shortly'}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4C5752]">Payment Status</span>
-                  <span className="font-medium text-[#1D3D31]">{confirmedOrder.paymentStatus}</span>
+                  <span className="text-[#4C5752] dark:text-[#9BA8A2]">Payment Status</span>
+                  <span className="font-medium text-[#1D3D31] dark:text-[#84B8A3]">{confirmedOrder.paymentStatus}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4C5752]">Order Total</span>
-                  <span className="font-semibold text-[#141917] tabular-nums">
+                  <span className="text-[#4C5752] dark:text-[#9BA8A2]">Order Total</span>
+                  <span className="font-semibold text-[#141917] dark:text-[#E8ECEA] tabular-nums">
                     {formatInr(confirmedOrder.totalInr)}
                   </span>
                 </div>
               </div>
 
               <div className="text-sm">
-                <h4 className="font-semibold text-[#141917] mb-2">Delivering To</h4>
-                <p className="text-[#4C5752] leading-relaxed">
+                <h4 className="font-semibold text-[#141917] dark:text-[#E8ECEA] mb-2">Delivering To</h4>
+                <p className="text-[#4C5752] dark:text-[#9BA8A2] leading-relaxed">
                   {confirmedOrder.shippingSnapshot.recipientName} · {confirmedOrder.shippingSnapshot.phone}
                   <br />
                   {confirmedOrder.shippingSnapshot.line1}
@@ -287,36 +290,36 @@ export function CheckoutModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full py-3 bg-[#1D3D31] text-white text-sm font-medium rounded hover:bg-[#152E24]"
+                className="w-full py-3 bg-[#1D3D31] dark:bg-[#2C5E4B] text-white text-sm font-medium rounded hover:bg-[#152E24] dark:hover:bg-[#36725B]"
               >
                 Done
               </button>
             </div>
           ) : pendingRazorpay ? (
             <div className="space-y-5">
-              <div className="bg-[#F6F7F6] border border-[#D5DBD7] rounded-md p-4 space-y-2 text-sm">
+              <div className="bg-[#F6F7F6] dark:bg-[#111714] border border-[#D5DBD7] dark:border-[#2A3631] rounded-md p-4 space-y-2 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#141917]">Zanskar Gear India</span>
-                  <span className="text-xs font-medium text-[#B45A1C]">
+                  <span className="font-semibold text-[#141917] dark:text-[#E8ECEA]">Zanskar Gear India</span>
+                  <span className="text-xs font-medium text-[#B45A1C] dark:text-[#E08B4C]">
                     {pendingRazorpay.mode === 'live_test' ? 'Razorpay Test Mode' : 'Razorpay Sandbox Mode'}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#4C5752]">
+                <div className="flex justify-between text-[#4C5752] dark:text-[#9BA8A2]">
                   <span>Order Ref</span>
-                  <span className="font-mono text-[#141917]">{pendingRazorpay.order.orderNumber}</span>
+                  <span className="font-mono text-[#141917] dark:text-[#E8ECEA]">{pendingRazorpay.order.orderNumber}</span>
                 </div>
-                <div className="flex justify-between text-[#4C5752]">
+                <div className="flex justify-between text-[#4C5752] dark:text-[#9BA8A2]">
                   <span>Gateway Order ID</span>
-                  <span className="font-mono text-xs text-[#141917]">{pendingRazorpay.razorpayOrderId}</span>
+                  <span className="font-mono text-xs text-[#141917] dark:text-[#E8ECEA]">{pendingRazorpay.razorpayOrderId}</span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-[#D5DBD7] font-semibold text-[#141917]">
+                <div className="flex justify-between pt-2 border-t border-[#D5DBD7] dark:border-[#2A3631] font-semibold text-[#141917] dark:text-[#E8ECEA]">
                   <span>Server-Computed Amount</span>
                   <span className="tabular-nums">{formatInr(pendingRazorpay.amountPaise / 100)}</span>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 text-xs text-[#4C5752]">
-                <ShieldCheck className="w-4 h-4 text-[#1D3D31] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 text-xs text-[#4C5752] dark:text-[#9BA8A2]">
+                <ShieldCheck className="w-4 h-4 text-[#1D3D31] dark:text-[#5FA086] shrink-0 mt-0.5" />
                 <p>
                   This step runs real server-side HMAC-SHA256 verification against{' '}
                   <span className="font-mono">razorpay_order_id|razorpay_payment_id</span>. The backend never
@@ -325,7 +328,7 @@ export function CheckoutModal({
               </div>
 
               {error ? (
-                <div className="p-3 bg-[#FDF2F2] border border-[#E5B8B8] rounded text-xs text-[#8B2E24]">
+                <div className="p-3 bg-[#FDF2F2] dark:bg-[#2A1816] border border-[#E5B8B8] dark:border-[#6B332C] rounded text-xs text-[#8B2E24] dark:text-[#F09A90]">
                   {error}
                 </div>
               ) : null}
@@ -335,7 +338,7 @@ export function CheckoutModal({
                   type="button"
                   disabled={verifying}
                   onClick={() => void handleSandboxVerify(false)}
-                  className="py-3 px-4 bg-[#1D3D31] text-white text-sm font-medium rounded hover:bg-[#152E24] disabled:opacity-60"
+                  className="py-3 px-4 bg-[#1D3D31] dark:bg-[#2C5E4B] text-white text-sm font-medium rounded hover:bg-[#152E24] dark:hover:bg-[#36725B] disabled:opacity-60"
                 >
                   {verifying ? 'Verifying...' : 'Authorize & Verify Payment'}
                 </button>
@@ -343,7 +346,7 @@ export function CheckoutModal({
                   type="button"
                   disabled={verifying}
                   onClick={() => void handleSandboxVerify(true)}
-                  className="py-3 px-4 bg-white border border-[#D5DBD7] text-[#8B2E24] text-sm font-medium rounded hover:bg-[#FDF2F2] disabled:opacity-60"
+                  className="py-3 px-4 bg-white dark:bg-[#111714] border border-[#D5DBD7] dark:border-[#2A3631] text-[#8B2E24] dark:text-[#F09A90] text-sm font-medium rounded hover:bg-[#FDF2F2] dark:hover:bg-[#2A1816] disabled:opacity-60"
                 >
                   Test Tampered Signature
                 </button>
@@ -352,20 +355,19 @@ export function CheckoutModal({
           ) : (
             <form onSubmit={handlePlaceOrder} className="space-y-6">
               {error ? (
-                <div className="p-3 bg-[#FDF2F2] border border-[#E5B8B8] rounded text-xs text-[#8B2E24]">
+                <div className="p-3 bg-[#FDF2F2] dark:bg-[#2A1816] border border-[#E5B8B8] dark:border-[#6B332C] rounded text-xs text-[#8B2E24] dark:text-[#F09A90]">
                   {error}
                 </div>
               ) : null}
 
-              {/* Shipping Address */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#141917]">Shipping Address (India)</h3>
+                  <h3 className="text-sm font-semibold text-[#141917] dark:text-[#E8ECEA]">Shipping Address (India)</h3>
                   {savedAddresses.length > 0 ? (
                     <button
                       type="button"
                       onClick={() => setUseNewAddress((v) => !v)}
-                      className="text-xs font-medium text-[#1D3D31] underline"
+                      className="text-xs font-medium text-[#1D3D31] dark:text-[#84B8A3] underline"
                     >
                       {useNewAddress ? 'Choose saved address' : 'Add new address'}
                     </button>
@@ -379,8 +381,8 @@ export function CheckoutModal({
                         key={addr.id}
                         className={`flex items-start gap-3 p-3.5 border rounded-md cursor-pointer transition-colors ${
                           selectedAddressId === addr.id
-                            ? 'border-[#1D3D31] bg-[#F6F7F6]'
-                            : 'border-[#D5DBD7] hover:border-[#9AA7A0]'
+                            ? 'border-[#1D3D31] dark:border-[#5FA086] bg-[#F6F7F6] dark:bg-[#111714]'
+                            : 'border-[#D5DBD7] dark:border-[#2A3631] hover:border-[#9AA7A0]'
                         }`}
                       >
                         <input
@@ -391,10 +393,10 @@ export function CheckoutModal({
                           className="mt-1 accent-[#1D3D31]"
                         />
                         <div className="text-xs leading-relaxed">
-                          <p className="font-semibold text-[#141917]">
+                          <p className="font-semibold text-[#141917] dark:text-[#E8ECEA]">
                             {addr.label} · {addr.recipientName} ({addr.phone})
                           </p>
-                          <p className="text-[#4C5752]">
+                          <p className="text-[#4C5752] dark:text-[#9BA8A2]">
                             {addr.line1}
                             {addr.line2 ? `, ${addr.line2}` : ''}, {addr.city}, {addr.state} — {addr.pincode}
                           </p>
@@ -404,123 +406,57 @@ export function CheckoutModal({
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      required
-                      type="text"
-                      value={recipientName}
-                      onChange={(e) => setRecipientName(e.target.value)}
-                      placeholder="Recipient full name"
-                      className="px-3 py-2 text-sm border border-[#D5DBD7] rounded focus:outline-none focus:ring-2 focus:ring-[#1D3D31]"
-                    />
-                    <input
-                      required
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Mobile number (+91)"
-                      className="px-3 py-2 text-sm border border-[#D5DBD7] rounded focus:outline-none focus:ring-2 focus:ring-[#1D3D31]"
-                    />
-                    <input
-                      required
-                      type="text"
-                      value={line1}
-                      onChange={(e) => setLine1(e.target.value)}
-                      placeholder="Flat / House No., Street"
-                      className="sm:col-span-2 px-3 py-2 text-sm border border-[#D5DBD7] rounded focus:outline-none focus:ring-2 focus:ring-[#1D3D31]"
-                    />
-                    <input
-                      type="text"
-                      value={line2}
-                      onChange={(e) => setLine2(e.target.value)}
-                      placeholder="Landmark / Locality (optional)"
-                      className="sm:col-span-2 px-3 py-2 text-sm border border-[#D5DBD7] rounded focus:outline-none focus:ring-2 focus:ring-[#1D3D31]"
-                    />
-                    <input
-                      required
-                      type="text"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="City"
-                      className="px-3 py-2 text-sm border border-[#D5DBD7] rounded focus:outline-none focus:ring-2 focus:ring-[#1D3D31]"
-                    />
-                    <input
-                      required
-                      type="text"
-                      value={stateName}
-                      onChange={(e) => setStateName(e.target.value)}
-                      placeholder="State"
-                      className="px-3 py-2 text-sm border border-[#D5DBD7] rounded focus:outline-none focus:ring-2 focus:ring-[#1D3D31]"
-                    />
-                    <input
-                      required
-                      pattern="\d{6}"
-                      maxLength={6}
-                      type="text"
-                      value={pincode}
-                      onChange={(e) => setPincode(e.target.value)}
-                      placeholder="6-digit PIN code"
-                      className="px-3 py-2 text-sm border border-[#D5DBD7] rounded font-mono focus:outline-none focus:ring-2 focus:ring-[#1D3D31]"
-                    />
-                    <label className="flex items-center gap-2 text-xs text-[#4C5752]">
-                      <input
-                        type="checkbox"
-                        checked={saveAddress}
-                        onChange={(e) => setSaveAddress(e.target.checked)}
-                        className="accent-[#1D3D31]"
-                      />
+                    <input required type="text" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} placeholder="Recipient full name" className={INPUT_CLS} />
+                    <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile number (+91)" className={INPUT_CLS} />
+                    <input required type="text" value={line1} onChange={(e) => setLine1(e.target.value)} placeholder="Flat / House No., Street" className={`sm:col-span-2 ${INPUT_CLS}`} />
+                    <input type="text" value={line2} onChange={(e) => setLine2(e.target.value)} placeholder="Landmark / Locality (optional)" className={`sm:col-span-2 ${INPUT_CLS}`} />
+                    <input required type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className={INPUT_CLS} />
+                    <input required type="text" value={stateName} onChange={(e) => setStateName(e.target.value)} placeholder="State" className={INPUT_CLS} />
+                    <input required pattern="\d{6}" maxLength={6} type="text" value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="6-digit PIN code" className={`font-mono ${INPUT_CLS}`} />
+                    <label className="flex items-center gap-2 text-xs text-[#4C5752] dark:text-[#9BA8A2]">
+                      <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} className="accent-[#1D3D31]" />
                       Save to my addresses
                     </label>
                   </div>
                 )}
               </div>
 
-              {/* Payment Method */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-[#141917]">Payment Method</h3>
+                <h3 className="text-sm font-semibold text-[#141917] dark:text-[#E8ECEA]">Payment Method</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label
                     className={`p-3.5 border rounded-md cursor-pointer transition-colors ${
                       paymentMethod === 'RAZORPAY'
-                        ? 'border-[#1D3D31] bg-[#F6F7F6]'
-                        : 'border-[#D5DBD7]'
+                        ? 'border-[#1D3D31] dark:border-[#5FA086] bg-[#F6F7F6] dark:bg-[#111714]'
+                        : 'border-[#D5DBD7] dark:border-[#2A3631]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="payment"
-                        checked={paymentMethod === 'RAZORPAY'}
-                        onChange={() => setPaymentMethod('RAZORPAY')}
-                        className="accent-[#1D3D31]"
-                      />
-                      <span className="text-sm font-semibold text-[#141917]">Razorpay (UPI / Card)</span>
+                      <input type="radio" name="payment" checked={paymentMethod === 'RAZORPAY'} onChange={() => setPaymentMethod('RAZORPAY')} className="accent-[#1D3D31]" />
+                      <span className="text-sm font-semibold text-[#141917] dark:text-[#E8ECEA]">Razorpay (UPI / Card)</span>
                     </div>
-                    <p className="mt-1 pl-5 text-xs text-[#4C5752]">
+                    <p className="mt-1 pl-5 text-xs text-[#4C5752] dark:text-[#9BA8A2]">
                       Server-verified test-mode checkout
                     </p>
                   </label>
                   <label
                     className={`p-3.5 border rounded-md cursor-pointer transition-colors ${
-                      paymentMethod === 'COD' ? 'border-[#1D3D31] bg-[#F6F7F6]' : 'border-[#D5DBD7]'
+                      paymentMethod === 'COD'
+                        ? 'border-[#1D3D31] dark:border-[#5FA086] bg-[#F6F7F6] dark:bg-[#111714]'
+                        : 'border-[#D5DBD7] dark:border-[#2A3631]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="payment"
-                        checked={paymentMethod === 'COD'}
-                        onChange={() => setPaymentMethod('COD')}
-                        className="accent-[#1D3D31]"
-                      />
-                      <span className="text-sm font-semibold text-[#141917]">Cash on Delivery</span>
+                      <input type="radio" name="payment" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} className="accent-[#1D3D31]" />
+                      <span className="text-sm font-semibold text-[#141917] dark:text-[#E8ECEA]">Cash on Delivery</span>
                     </div>
-                    <p className="mt-1 pl-5 text-xs text-[#4C5752]">Pay upon courier delivery</p>
+                    <p className="mt-1 pl-5 text-xs text-[#4C5752] dark:text-[#9BA8A2]">Pay upon courier delivery</p>
                   </label>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#141917] mb-1">
+                <label className="block text-xs font-medium text-[#141917] dark:text-[#E8ECEA] mb-1">
                   Delivery Note (optional)
                 </label>
                 <input
@@ -528,27 +464,26 @@ export function CheckoutModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Base camp pickup date or gate instructions"
-                  className="w-full px-3 py-2 text-sm border border-[#D5DBD7] rounded focus:outline-none focus:ring-2 focus:ring-[#1D3D31]"
+                  className={`w-full ${INPUT_CLS}`}
                 />
               </div>
 
-              {/* Order Summary */}
-              <div className="bg-[#F6F7F6] border border-[#D5DBD7] rounded-md p-4 space-y-2 text-sm">
-                <div className="flex justify-between text-[#4C5752]">
+              <div className="bg-[#F6F7F6] dark:bg-[#111714] border border-[#D5DBD7] dark:border-[#2A3631] rounded-md p-4 space-y-2 text-sm">
+                <div className="flex justify-between text-[#4C5752] dark:text-[#9BA8A2]">
                   <span>Items ({items.reduce((s, i) => s + i.quantity, 0)})</span>
                   <span className="tabular-nums">{formatInr(subtotal)}</span>
                 </div>
                 {discount > 0 ? (
-                  <div className="flex justify-between text-[#1D3D31]">
+                  <div className="flex justify-between text-[#1D3D31] dark:text-[#84B8A3]">
                     <span>Coupon ({appliedCoupon?.code})</span>
                     <span className="tabular-nums">-{formatInr(discount)}</span>
                   </div>
                 ) : null}
-                <div className="flex justify-between text-[#4C5752]">
+                <div className="flex justify-between text-[#4C5752] dark:text-[#9BA8A2]">
                   <span>Shipping</span>
                   <span className="tabular-nums">{shipping === 0 ? 'Free' : formatInr(shipping)}</span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-[#D5DBD7] font-semibold text-[#141917] text-base">
+                <div className="flex justify-between pt-2 border-t border-[#D5DBD7] dark:border-[#2A3631] font-semibold text-[#141917] dark:text-[#E8ECEA] text-base">
                   <span>Payable Total</span>
                   <span className="tabular-nums">{formatInr(total)}</span>
                 </div>
@@ -557,7 +492,7 @@ export function CheckoutModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 px-4 bg-[#1D3D31] text-white text-sm font-medium rounded hover:bg-[#152E24] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full py-3 px-4 bg-[#1D3D31] dark:bg-[#2C5E4B] text-white text-sm font-medium rounded hover:bg-[#152E24] dark:hover:bg-[#36725B] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <Lock className="w-4 h-4" />
                 <span>
