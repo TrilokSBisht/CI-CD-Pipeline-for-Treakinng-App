@@ -1,0 +1,6 @@
+{
+  "name": "Zanskar Gear",
+  "description": "High-altitude trekking, hiking, camping, and mountaineering equipment engineered for Indian trails. Shop expedition packs, boots, tents, sleeping bags, jackets, and accessories with INR pricing and Razorpay test-mode checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
