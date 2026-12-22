@@ -6,7 +6,12 @@ pipeline {
     environment {
         SONAR_IP = '10.0.0.160'
     }
-    stages {
+    stages { 
+        stage('Resolve Maven Dependencies') {
+            steps {
+                sh 'mvn -B -f backend/java-spring/pom.xml dependency:resolve'
+            }
+        }
         stage ( 'Trivy File Security Scan' ) {
             steps {
                 sh 'trivy fs --exit-code 1 --severity HIGH,CRITICAL .'
