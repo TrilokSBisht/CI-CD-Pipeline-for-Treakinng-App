@@ -91,14 +91,24 @@ export const requireAuth = async (
     return;
   }
 
+  let decoded: DecodedIdToken;
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    decoded = await adminAuth.verifyIdToken(token);
+  } catch (error) {
+    console.error('Auth verification error:', error);
+    res.status(401).json({ error: 'Invalid or expired session. Please sign in again.' });
+    return;
+  }
+
+  try {
     req.firebaseUser = decoded;
     req.dbUser = await syncFirebaseUser(decoded);
     next();
   } catch (error) {
-    console.error('Auth verification error:', error);
-    res.status(401).json({ error: 'Invalid or expired session. Please sign in again.' });
+    console.error('Auth DB sync error:', error);
+    res.status(503).json({
+      error: 'Database is not reachable right now. On localhost, verify SQL_HOST, SQL_USER, SQL_PASSWORD, and SQL_DB_NAME in .env.',
+    });
   }
 };
 

@@ -1692,9 +1692,13 @@ app.post('/api/admin/uploads/presign', requireAuth, requireAdmin, (req: AuthRequ
     region,
     key,
     publicUrl: `https://${cdnDomain}/${key}`,
-    note: 'Configure AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_S3_BUCKET, and AWS_REGION to sign live PUT URLs (full AWS SDK v2 S3 service is included in /backend-java).',
+    note: 'Configure AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_S3_BUCKET, and AWS_REGION to sign live PUT URLs (full AWS SDK v2 S3 service is included in /backend/java-spring).',
   });
 });
+
+// Explicit fallback static mounts for local and production image assets
+app.use('/images', express.static(path.resolve(process.cwd(), 'public/images')));
+app.use('/src/assets/images', express.static(path.resolve(process.cwd(), 'src/assets/images')));
 
 // Catch unknown API routes cleanly
 app.use('/api', (_req: Request, res: Response) => {

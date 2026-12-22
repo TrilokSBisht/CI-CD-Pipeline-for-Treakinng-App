@@ -9,7 +9,7 @@ import type {
   ReviewDTO,
   UserProfileDTO,
 } from './types/shop.ts';
-import { auth, authFetch, logOut, signInWithGoogle } from './lib/firebase.ts';
+import { auth, authFetch, getAuthErrorMessage, logOut, signInWithGoogle } from './lib/firebase.ts';
 import { formatDate, formatInr } from './lib/format.ts';
 import {
   applyTheme,
@@ -32,7 +32,7 @@ type ViewState =
   | { page: 'account'; tab: 'orders' | 'profile' | 'wishlist' | 'settings' }
   | { page: 'admin' };
 
-const HERO_IMAGE_URL = '/src/assets/images/hero_zanskar_expedition_1797933125632.jpg';
+const HERO_IMAGE_URL = '/images/hero-zanskar.jpg';
 const GUEST_CART_KEY = 'zanskar_guest_cart_v1';
 
 function readGuestCart(): Array<{ productId: number; quantity: number }> {
@@ -105,7 +105,7 @@ export default function App() {
     setToast(message);
     window.setTimeout(() => {
       setToast((prev) => (prev === message ? null : prev));
-    }, 3200);
+    }, 4800);
   }, []);
 
   const loadBaseCatalog = useCallback(async () => {
@@ -207,7 +207,15 @@ export default function App() {
       try {
         const meRes = await authFetch('/api/me');
         if (!meRes.ok) {
+          let errMsg = `Account sync failed (HTTP ${meRes.status}).`;
+          try {
+            const errBody = (await meRes.json()) as { error?: string };
+            if (errBody.error) errMsg = errBody.error;
+          } catch {
+            // Keep HTTP status fallback message
+          }
           setUser(null);
+          notify(errMsg);
           setAuthReady(true);
           return;
         }
@@ -238,21 +246,22 @@ export default function App() {
           const d = (await wishRes.json()) as { items: ProductDTO[] };
           setWishlistIds(new Set(d.items.map((i) => i.id)));
         }
-      } catch {
+      } catch (err) {
         setUser(null);
+        notify(err instanceof Error ? err.message : 'Unable to reach the server after sign-in.');
       } finally {
         setAuthReady(true);
       }
     });
     return () => unsub();
-  }, []);
+  }, [notify]);
 
   async function handleSignIn() {
     try {
       await signInWithGoogle();
       notify('Signed in to Zanskar Gear.');
-    } catch {
-      notify('Sign-in was cancelled or blocked.');
+    } catch (error) {
+      notify(getAuthErrorMessage(error));
     }
   }
 

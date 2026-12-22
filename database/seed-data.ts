@@ -35,12 +35,12 @@ export interface SeedReview {
   verifiedPurchase: boolean;
 }
 
-export const IMG_HERO = '/src/assets/images/hero_zanskar_expedition_1797933125632.jpg';
-export const IMG_BACKPACK = '/src/assets/images/product_trekking_backpack_1797933126226.jpg';
-export const IMG_BOOTS = '/src/assets/images/product_trekking_boots_1797933127611.jpg';
-export const IMG_TENT = '/src/assets/images/product_camping_tent_1797933126686.jpg';
-export const IMG_SLEEPING_BAG = '/src/assets/images/product_sleeping_bag_1797933126081.jpg';
-export const IMG_JACKET = '/src/assets/images/product_hardshell_jacket_1797933125879.jpg';
+export const IMG_HERO = '/images/hero-zanskar.jpg';
+export const IMG_BACKPACK = '/images/trekking-backpack.jpg';
+export const IMG_BOOTS = '/images/trekking-boots.jpg';
+export const IMG_TENT = '/images/camping-tent.jpg';
+export const IMG_SLEEPING_BAG = '/images/sleeping-bag.jpg';
+export const IMG_JACKET = '/images/hardshell-jacket.jpg';
 
 export const SEED_CATEGORIES: SeedCategory[] = [
   {

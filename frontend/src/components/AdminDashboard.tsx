@@ -656,7 +656,7 @@ export function AdminDashboard({
               </div>
               <div>
                 <label className="block text-xs font-medium text-[#141917] dark:text-[#E8ECEA] mb-1">Image URL (optional S3 / asset path)</label>
-                <input type="text" value={prodForm.imageUrl} onChange={(e) => setProdForm((f) => ({ ...f, imageUrl: e.target.value }))} placeholder="https://... or /src/assets/images/..." className={INPUT_CLS} />
+                <input type="text" value={prodForm.imageUrl} onChange={(e) => setProdForm((f) => ({ ...f, imageUrl: e.target.value }))} placeholder="https://... or /images/..." className={INPUT_CLS} />
               </div>
               <div className="flex gap-5 pt-1 text-xs text-[#141917] dark:text-[#E8ECEA]">
                 <label className="flex items-center gap-2">
