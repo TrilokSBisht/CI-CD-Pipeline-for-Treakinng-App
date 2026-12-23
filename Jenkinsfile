@@ -6,6 +6,7 @@ pipeline {
     environment {
         SONAR_IP = '10.0.0.160'
         ECR_REGISTRY = '427064006710.dkr.ecr.ap-southeast-2.amazonaws.com'
+        IMAGE_REPO = "${ECR_REGISTRY}/treak-app-project"
     }
     stages {
         stage('Resolve Maven Dependencies') {
@@ -45,6 +46,11 @@ pipeline {
         stage ( 'ECR Login' ) {
             steps {
                 sh 'aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin $ECR_REGISTRY'
+            }
+        }
+        stage ( 'Build Image' ) {
+            steps {
+                sh 'docker build --platform linux/amd64 -t "$IMAGE_REPO:$BUILD_NUMBER" -t "$IMAGE_REPO:latest" .'
             }
         }
     }
