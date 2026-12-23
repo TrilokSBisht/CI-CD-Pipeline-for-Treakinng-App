@@ -54,7 +54,7 @@ pipeline {
                 sh '''
                   docker build --platform linux/amd64 \
                  -f backend/java-spring/Dockerfile \
-                 -t "$BACKEND_IMAGE:$APP_VERSION" \
+                 -t "$BACKEND_IMAGE:$latest" \
                  -t "$BACKEND_IMAGE:$BUILD_NUMBER" \
                   .
                   '''
@@ -70,7 +70,7 @@ pipeline {
                 sh '''
                   docker build --platform linux/amd64 \
                   -f frontend/Dockerfile \
-                  -t "$FRONTEND_IMAGE:$APP_VERSION" \
+                  -t "$FRONTEND_IMAGE:latest" \
                   -t "$FRONTEND_IMAGE:$BUILD_NUMBER" \
                   .
                 '''
