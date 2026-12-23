@@ -18,6 +18,8 @@ RUN npm run build
 
 # Use lightweight Nginx image for production
 FROM nginx:alpine
+# Upgrade vulnerable Alpine packages
+RUN apk upgrade --no-cache
 # Remove the default Nginx welcome page
 RUN rm -rf /usr/share/nginx/html/*
 # Copy custom Nginx configuration
