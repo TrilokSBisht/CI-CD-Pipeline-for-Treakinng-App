@@ -23,7 +23,7 @@ pipeline {
                withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
                sh '''
                     mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar \
-                    -Dsonar.projectKey=cwvj-devsecops-demo \
+                    -Dsonar.projectKey=Treak-CI-CD-Pipeline \
                     -Dsonar.host.url="http://${SONAR_IP}:9000" \
                     -Dsonar.token="${SONAR_TOKEN}" \
                     -Dsonar.qualitygate.wait=true
