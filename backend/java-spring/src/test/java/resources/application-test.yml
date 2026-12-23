@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: zanskar-gear-backend-test
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+app:
+  jwt:
+    secret: test-only-secret-key-not-for-production-use-64-chars-minimum-0000
+    expiration-ms: 3600000
+  cors:
+    allowed-origins: http://localhost:3000
+  razorpay:
+    key-id: rzp_test_unit_key
+    key-secret: unit_test_razorpay_secret
+    webhook-secret: unit_test_webhook_secret
+  aws:
+    region: ap-south-1
+    s3-bucket: zanskar-gear-test-media
+    cloudfront-domain: cdn.test.zanskargear.in

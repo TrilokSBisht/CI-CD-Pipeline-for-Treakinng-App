@@ -1,6 +1,6 @@
-# Required Maven Dependencies (`backend-java/pom.xml`)
+# Required Maven Dependencies (`backend/java-spring/pom.xml`)
 
-Java version: **21 (LTS)** · Spring Boot parent: **3.4.2**
+Java version: **21 (LTS)** · Spring Boot parent: **4.2.1**
 
 | Dependency (`groupId:artifactId`) | Version | Purpose |
 | :--- | :--- | :--- |
@@ -15,9 +15,10 @@ Java version: **21 (LTS)** · Spring Boot parent: **3.4.2**
 | `io.jsonwebtoken:jjwt-api` | `0.12.6` | JWT generation & parsing API |
 | `io.jsonwebtoken:jjwt-impl` | `0.12.6` (`runtime`) | JJWT runtime implementation |
 | `io.jsonwebtoken:jjwt-jackson` | `0.12.6` (`runtime`) | JJWT JSON claims serialization |
-| `com.razorpay:razorpay-java` | `1.4.8` | Official Razorpay Java SDK (orders, payments, test/live mode) |
+| `com.razorpay:razorpay-java` | `1.4.10` | Official Razorpay Java SDK (orders, payments, test/live mode) |
+| `com.squareup.okhttp3:okhttp` and `com.squareup.okhttp3:logging-interceptor` | `4.12.0` (`dependencyManagement`) | Overrides vulnerable transitive OkHttp dependencies from Razorpay SDK (Trivy fix) |
 | `software.amazon.awssdk:s3` | `2.29.51` (via BOM) | AWS S3 uploads & presigned PUT URLs for product imagery |
-| `org.springdoc:springdoc-openapi-starter-webmvc-ui` | `2.8.3` | OpenAPI 3 specification & Swagger UI |
+| `org.springdoc:springdoc-openapi-starter-webmvc-ui` | `3.3.0` | OpenAPI 3 specification & Swagger UI |
 | `org.projectlombok:lombok` | `1.18.36` (`optional`) | Reduces entity/DTO boilerplate (`@Getter`, `@Setter`, `@Builder`) |
 | `org.mapstruct:mapstruct` | `1.6.3` | Type-safe compile-time entity ↔ DTO mapping |
 | `com.fasterxml.jackson.datatype:jackson-datatype-jsr310` | managed | `Instant` / `LocalDateTime` JSON serialization |
@@ -25,3 +26,5 @@ Java version: **21 (LTS)** · Spring Boot parent: **3.4.2**
 | `org.springframework.security:spring-security-test` | managed (`test`) | Security context helpers for RBAC tests |
 | `org.testcontainers:junit-jupiter` | `1.20.4` (`test`) | Ephemeral container integration testing |
 | `org.testcontainers:postgresql` | `1.20.4` (`test`) | Real PostgreSQL 16 integration tests in CI |
+| `org.apache.maven.plugins:maven-surefire-plugin` | managed (`plugin`) | Executes JUnit 5 `*Test.java` suites and emits Surefire XML reports |
+| `org.jacoco:jacoco-maven-plugin` | `0.8.12` (`plugin`) | JaCoCo code coverage agent, HTML/XML reports, and 60% line-coverage check |

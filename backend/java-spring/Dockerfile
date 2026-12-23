@@ -1,4 +1,4 @@
--- Multi-stage build for Zanskar Gear Java 21 Spring Boot API
+# Multi-stage build for Zanskar Gear Java 21 Spring Boot API
 FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
 WORKDIR /app
 

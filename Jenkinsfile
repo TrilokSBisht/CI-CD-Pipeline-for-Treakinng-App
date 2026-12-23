@@ -1,36 +1,48 @@
 pipeline {
     agent { label 'docker-k8s-maven' }
+
     tools {
         maven 'maven1'
     }
+
     environment {
         SONAR_IP = '10.0.0.160'
     }
-    stages { 
+
+    stages {
         stage('Resolve Maven Dependencies') {
             steps {
                 sh 'mvn -B -f backend/java-spring/pom.xml dependency:resolve'
             }
         }
-        stage ( 'Trivy File Security Scan' ) {
+
+        stage('Trivy File Security Scan') {
             steps {
                 sh 'trivy fs --exit-code 1 --severity HIGH,CRITICAL .'
             }
         }
-        stage('Build & SonarQube Analysis') {
+
+        stage('Build, Test (JUnit 5 + JaCoCo) & SonarQube Analysis') {
             steps {
-               dir('backend/java-spring') {
-               withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
-               sh '''
-                    mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar \
-                    -Dsonar.projectKey=Treak-CI-CD-Pipeline \
-                    -Dsonar.host.url="http://${SONAR_IP}:9000" \
-                    -Dsonar.token="${SONAR_TOKEN}" \
-                    -Dsonar.qualitygate.wait=true
-                '''
+                dir('backend/java-spring') {
+                    withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+                        sh '''
+                            mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar \
+                            -Dsonar.projectKey=Treak-CI-CD-Pipeline \
+                            -Dsonar.host.url="http://${SONAR_IP}:9000" \
+                            -Dsonar.token="${SONAR_TOKEN}" \
+                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml \
+                            -Dsonar.qualitygate.wait=true
+                        '''
+                    }
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'backend/java-spring/target/surefire-reports/*.xml'
+                    archiveArtifacts allowEmptyArchive: true, artifacts: 'backend/java-spring/target/site/jacoco/**'
+                }
             }
         }
-    }
-}
     }
 }

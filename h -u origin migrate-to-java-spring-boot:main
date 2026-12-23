@@ -1,0 +1,12 @@
+* [33mf99650f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmigrate-to-java-spring-boot[m[33m)[m Modified Jenkins file
+* [33ma468f3d[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Added Jenkinsfile
+* [33m0999004[m Added Files & Folders
+* [33mc32af2e[m fix(auth, db): enhance error handling and improve asset routing
+* [33m6af7cd9[m Reorganise the File & Folder
+[31m|[m *   [33mf3ccdf4[m[33m ([m[1;35mrefs/stash[m[33m)[m On migrate-to-java-spring-boot: Backup before pulling latest GitHub changes
+[31m|[m[31m/[m[33m|[m[34m\[m  
+[31m|[m [33m|[m * [33m06c3726[m untracked files on migrate-to-java-spring-boot: f626a43 feat: initialize Zanskar Gear e-commerce platform
+[31m|[m * [33me6d1f51[m index on migrate-to-java-spring-boot: f626a43 feat: initialize Zanskar Gear e-commerce platform
+[31m|[m[31m/[m  
+* [33mf626a43[m[33m ([m[1;32mmain[m[33m, [m[1;32mbackup-before-java-migration[m[33m)[m feat: initialize Zanskar Gear e-commerce platform
+* [33mb69aacc[m Initial commit
