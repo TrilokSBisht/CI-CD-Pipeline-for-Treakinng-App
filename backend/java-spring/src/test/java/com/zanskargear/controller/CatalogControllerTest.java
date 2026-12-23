@@ -1,3 +1,4 @@
+```java
 package com.zanskargear.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -98,7 +99,11 @@ class CatalogControllerTest {
         when(rs.getInt("low_stock_threshold")).thenReturn(6);
         when(rs.getString("warehouse_code")).thenReturn("IN-DEL-01");
 
-        when(jdbcTemplate.query(anyString(), any(RowMapper.class), (Object[]) any())).thenAnswer(inv -> {
+        when(jdbcTemplate.query(
+                anyString(),
+                any(RowMapper.class),
+                any(Object[].class)
+        )).thenAnswer(inv -> {
             RowMapper<Map<String, Object>> mapper = inv.getArgument(1);
             return List.of(mapper.mapRow(rs, 0));
         });
@@ -115,7 +120,13 @@ class CatalogControllerTest {
                 .andExpect(jsonPath("$.products[0].images[0]").value("/images/trekking-backpack.jpg"));
 
         ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
-        verify(jdbcTemplate).query(sqlCaptor.capture(), any(RowMapper.class), (Object[]) any());
+
+        verify(jdbcTemplate).query(
+                sqlCaptor.capture(),
+                any(RowMapper.class),
+                any(Object[].class)
+        );
+
         assertTrue(sqlCaptor.getValue().contains("ORDER BY p.price_inr ASC"));
         assertTrue(sqlCaptor.getValue().contains("c.slug = ?"));
         assertTrue(sqlCaptor.getValue().contains("p.price_inr <= ?"));
@@ -125,7 +136,7 @@ class CatalogControllerTest {
     @DisplayName("GET /api/products/{slug} returns 404 when slug does not exist")
     @SuppressWarnings("unchecked")
     void getProductBySlugReturns404WhenMissing() throws Exception {
-        when(jdbcTemplate.query(anyString(), any(RowMapper.class), (Object[]) any()))
+        when(jdbcTemplate.query(anyString(), any(RowMapper.class), any(Object[].class)))
                 .thenReturn(List.of());
 
         mockMvc.perform(get("/api/products/non-existent-gear"))
@@ -142,12 +153,13 @@ class CatalogControllerTest {
                 "slug", "nun-kun-65l-expedition-pack",
                 "name", "Nun Kun 65L Expedition Pack",
                 "priceInr", 8490);
+
         Map<String, Object> review = Map.of(
                 "id", 5,
                 "reviewerName", "Rohan Deshmukh",
                 "rating", 5);
 
-        when(jdbcTemplate.query(anyString(), any(RowMapper.class), (Object[]) any()))
+        when(jdbcTemplate.query(anyString(), any(RowMapper.class), any(Object[].class)))
                 .thenReturn(List.of(product))
                 .thenReturn(List.of(review));
 
@@ -172,7 +184,8 @@ class CatalogControllerTest {
         when(rs.getString("comment")).thenReturn("Zero shoulder hotspot.");
         when(rs.getString("trek_route")).thenReturn("Pin Bhaba Pass, 4,915m");
         when(rs.getBoolean("verified_purchase")).thenReturn(true);
-        when(rs.getTimestamp("created_at")).thenReturn(Timestamp.from(Instant.parse("2026-12-01T00:00:00Z")));
+        when(rs.getTimestamp("created_at"))
+                .thenReturn(Timestamp.from(Instant.parse("2026-12-01T00:00:00Z")));
 
         when(jdbcTemplate.query(anyString(), any(RowMapper.class))).thenAnswer(inv -> {
             RowMapper<Map<String, Object>> mapper = inv.getArgument(1);
@@ -222,3 +235,4 @@ class CatalogControllerTest {
                 .andExpect(jsonPath("$.error").value("Minimum order of ₹3000 required for TRAIL15."));
     }
 }
+```git add
