@@ -49,15 +49,15 @@ pipeline {
                 sh 'aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin $ECR_REGISTRY'
             }
         }
-        stage ( 'Build Backend Image' ) {
+        stage('Build Backend Image') {
             steps {
                 sh '''
                   docker build --platform linux/amd64 \
-                 -f backend/java-spring/Dockerfile \
-                 -t "$BACKEND_IMAGE:$latest" \
-                 -t "$BACKEND_IMAGE:$BUILD_NUMBER" \
-                  .
-                  '''
+                  -f backend/java-spring/Dockerfile \
+                  -t "$BACKEND_IMAGE:$BUILD_NUMBER" \
+                  -t "$BACKEND_IMAGE:latest" \
+                   .
+                   '''
             }
         }
         stage('Trivy Backend Image Scan') {
@@ -68,12 +68,12 @@ pipeline {
         stage('Build Frontend Image') {
             steps {
                 sh '''
-                  docker build --platform linux/amd64 \
-                  -f frontend/Dockerfile \
-                  -t "$FRONTEND_IMAGE:latest" \
-                  -t "$FRONTEND_IMAGE:$BUILD_NUMBER" \
-                  .
-                '''
+                   docker build --platform linux/amd64 \
+                   -f frontend/Dockerfile \
+                   -t "$FRONTEND_IMAGE:$BUILD_NUMBER" \
+                   -t "$FRONTEND_IMAGE:latest" \
+                    .
+                   '''
             }
         }
         stage('Trivy Frontend Image Scan') {
