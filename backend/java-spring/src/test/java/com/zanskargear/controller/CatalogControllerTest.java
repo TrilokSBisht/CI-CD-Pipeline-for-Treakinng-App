@@ -1,4 +1,3 @@
-```java
 package com.zanskargear.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -235,4 +234,3 @@ class CatalogControllerTest {
                 .andExpect(jsonPath("$.error").value("Minimum order of ₹3000 required for TRAIL15."));
     }
 }
-```git add
