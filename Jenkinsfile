@@ -54,15 +54,15 @@ pipeline {
                 sh '''
                   docker build --platform linux/amd64 \
                  -f backend/java-spring/Dockerfile \
-                 -t "$BACKEND_IMAGE :$APP_VERSION" \
-                 -t "$BACKEND_IMAGE :$BUILD_NUMBER" \
+                 -t "$BACKEND_IMAGE:$APP_VERSION" \
+                 -t "$BACKEND_IMAGE:$BUILD_NUMBER" \
                   .
                   '''
             }
         }
         stage('Trivy Backend Image Scan') {
             steps {
-                sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$BACKEND_IMAGE :$BUILD_NUMBER"'
+                sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$BACKEND_IMAGE:$BUILD_NUMBER"'
             }
         }
         stage('Build Frontend Image') {
@@ -70,8 +70,8 @@ pipeline {
                 sh '''
                   docker build --platform linux/amd64 \
                   -f frontend/Dockerfile \
-                  -t "$FRONTEND_IMAGE :$APP_VERSION" \
-                  -t "$FRONTEND_IMAGE :$BUILD_NUMBER" \
+                  -t "$FRONTEND_IMAGE:$APP_VERSION" \
+                  -t "$FRONTEND_IMAGE:$BUILD_NUMBER" \
                   .
                 '''
             }
