@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre-noble
 # Update vulnerable Ubuntu packages
 RUN apt-get update && \
     apt-get upgrade -y && \
