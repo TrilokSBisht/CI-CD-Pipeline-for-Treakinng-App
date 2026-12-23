@@ -1,14 +1,12 @@
 pipeline {
     agent { label 'docker-k8s-maven' }
-
     tools {
         maven 'maven1'
     }
-
     environment {
         SONAR_IP = '10.0.0.160'
+        ECR_REGISTRY = '427064006710.dkr.ecr.ap-southeast-2.amazonaws.com'
     }
-
     stages {
         stage('Resolve Maven Dependencies') {
             steps {
@@ -42,6 +40,11 @@ pipeline {
                     junit allowEmptyResults: true, testResults: 'backend/java-spring/target/surefire-reports/*.xml'
                     archiveArtifacts allowEmptyArchive: true, artifacts: 'backend/java-spring/target/site/jacoco/**'
                 }
+            }
+        }
+        stage ( 'ECR Login' ) {
+            steps {
+                sh 'aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin $ECR_REGISTRY'
             }
         }
     }
