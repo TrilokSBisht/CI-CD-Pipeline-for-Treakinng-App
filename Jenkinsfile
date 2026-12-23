@@ -6,7 +6,8 @@ pipeline {
     environment {
         SONAR_IP = '10.0.0.160'
         ECR_REGISTRY = '427064006710.dkr.ecr.ap-southeast-2.amazonaws.com'
-        IMAGE_REPO = "${ECR_REGISTRY}/treak-app-project"
+        BACKEND_IMAGE = "${ECR_REGISTRY}/treak-app-backend"
+        FRONTEND_IMAGE = "${ECR_REGISTRY}/treak-app-frontend"
     }
     stages {
         stage('Resolve Maven Dependencies') {
@@ -48,9 +49,47 @@ pipeline {
                 sh 'aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin $ECR_REGISTRY'
             }
         }
-        stage ( 'Build Image' ) {
+        stage ( 'Build Backend Image' ) {
             steps {
-                sh 'docker build --platform linux/amd64 -t "$IMAGE_REPO:$BUILD_NUMBER" -t "$IMAGE_REPO:latest" .'
+                sh '''
+                  docker build --platform linux/amd64 \
+                 -f backend/java-spring/Dockerfile \
+                 -t "$BACKEND_IMAGE :$APP_VERSION" \
+                 -t "$BACKEND_IMAGE :$BUILD_NUMBER" \
+                  .
+                  '''
+            }
+        }
+        stage('Trivy Backend Image Scan') {
+            steps {
+                sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$BACKEND_IMAGE :$BUILD_NUMBER"'
+            }
+        }
+        stage('Build Frontend Image') {
+            steps {
+                sh '''
+                  docker build --platform linux/amd64 \
+                  -f frontend/Dockerfile \
+                  -t "$FRONTEND_IMAGE :$APP_VERSION" \
+                  -t "$FRONTEND_IMAGE :$BUILD_NUMBER" \
+                  .
+                '''
+            }
+        }
+        stage('Trivy Frontend Image Scan') {
+            steps {
+                sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$FRONTEND_IMAGE:$BUILD_NUMBER"'
+            }
+        }
+        stage('Push Images to ECR') {
+            steps {
+                sh '''
+                  docker push "$BACKEND_IMAGE:$BUILD_NUMBER"
+                  docker push "$BACKEND_IMAGE:latest"
+  
+                  docker push "$FRONTEND_IMAGE:$BUILD_NUMBER"
+                  docker push "$FRONTEND_IMAGE:latest"
+                '''
             }
         }
     }
