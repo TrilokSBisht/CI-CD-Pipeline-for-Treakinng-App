@@ -8,6 +8,9 @@ pipeline {
         ECR_REGISTRY = '427064006710.dkr.ecr.ap-southeast-2.amazonaws.com'
         BACKEND_IMAGE = "${ECR_REGISTRY}/treak-app-backend"
         FRONTEND_IMAGE = "${ECR_REGISTRY}/treak-app-frontend"
+        AWS_REGION = 'ap-southeast-2'
+        EKS_CLUSTER_NAME = 'zgod-cluster'
+        K8S_NAMESPACE = 'trilok'
     }
     stages {
         stage('Resolve Maven Dependencies') {
@@ -91,6 +94,77 @@ pipeline {
                   docker push "$FRONTEND_IMAGE:latest"
                 '''
             }
+        }        
+        stage('Deploy to Amazon EKS') {
+            steps {
+                sh '''
+                   set -e
+ 
+                   echo "Updating kubeconfig..."
+                   aws eks update-kubeconfig \
+                   --region "$AWS_REGION" \
+                   --name "$EKS_CLUSTER_NAME"
+
+                   echo "Checking EKS cluster..."
+                   kubectl get nodes
+
+                   echo "Creating namespace..."
+                   kubectl apply -f k8s/namespace.yaml
+
+                   echo "Applying ConfigMap..."
+                   kubectl apply -f k8s/config.yaml
+
+                   echo "Checking application Secret..."
+                   kubectl get secret zanskar-treaking-gear-secret \
+                   -n "$K8S_NAMESPACE"
+
+                   echo "Deploying backend resources..."
+                   kubectl apply -f k8s/backend/backend-service.yaml
+                   kubectl apply -f k8s/backend/backend-deploy.yaml
+                   kubectl apply -f k8s/backend/backend-hpa.yaml
+                   kubectl apply -f k8s/backend/backend-pdb.yaml
+
+                   echo "Deploying frontend resources..."
+                   kubectl apply -f k8s/frontend/frontend-service.yaml
+                   kubectl apply -f k8s/frontend/frontend-deploy.yaml
+                   kubectl apply -f k8s/frontend/frontend-hpa.yaml
+                   kubectl apply -f k8s/frontend/frontend-pdb.yaml
+
+                   echo "Updating backend image..."
+                   kubectl set image deployment/zanskar-backend \
+                   zanskar-backend="$BACKEND_IMAGE:$BUILD_NUMBER" \
+                   -n "$K8S_NAMESPACE"
+
+                   echo "Updating frontend image..."
+                   kubectl set image deployment/zanskar-frontend \
+                   zanskar-frontend="$FRONTEND_IMAGE:$BUILD_NUMBER" \
+                   -n "$K8S_NAMESPACE"
+
+                   echo "Applying Ingress..."
+                   kubectl apply -f k8s/ingress/ingress.yaml
+  
+                   echo "Waiting for backend rollout..."
+                   kubectl rollout status deployment/zanskar-backend \
+                   -n "$K8S_NAMESPACE" --timeout=300s
+
+                   echo "Waiting for frontend rollout..."
+                   kubectl rollout status deployment/zanskar-frontend \
+                   -n "$K8S_NAMESPACE" --timeout=300s
+
+                   echo "Checking application resources..."
+                   kubectl get pods -n "$K8S_NAMESPACE" -o wide
+                   kubectl get services -n "$K8S_NAMESPACE"
+                   kubectl get hpa -n "$K8S_NAMESPACE"
+                   kubectl get pdb -n "$K8S_NAMESPACE"
+
+                  echo "Deployment completed successfully!"
+                  '''
+            }
         }
+    }
+    post {
+       success { echo "Build ${env.BUILD_NUMBER} succeeded" }
+       failure { echo "Build ${env.BUILD_NUMBER} failed" }
+       always  { echo "Build ${env.BUILD_NUMBER} finished" }
     }
 }

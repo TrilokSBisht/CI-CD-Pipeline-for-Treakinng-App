@@ -1,0 +1,70 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: zanskar-backend
+  namespace: trilok
+  labels:
+    app: zanskar-backend
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: zanskar-backend
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+    metadata:
+      labels:
+        app: zanskar-backend
+
+    spec:
+      containers:
+        - name: zanskar-backend
+          image: 427064006710.dkr.ecr.ap-southeast-2.amazonaws.com/treak-app-backend:latest
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: zanskar-config
+            - secretRef:
+                name: zanskar-treaking-gear-secret
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10

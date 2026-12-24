@@ -1,0 +1,14 @@
+
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+
+metadata:
+  name: zanskar-frontend-pdb
+  namespace: trilok
+
+spec:
+  minAvailable: 1
+
+  selector:
+    matchLabels:
+      app: zanskar-frontend

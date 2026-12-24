@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+
+metadata:
+  name: trilok
+  labels:
+    app: Zanskar-Treaking-gear
+    environment: production
+    project: Zanskar-Treaking-gear
+  annotations:
+    description: "Namespace for Treak e-commerce application"

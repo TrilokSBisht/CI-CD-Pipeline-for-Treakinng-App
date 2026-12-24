@@ -1,0 +1,30 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: zgod-cluster
+  region: ap-southeast-2
+  version: "1.35"
+
+availabilityZones:
+  - ap-southeast-2a
+  - ap-southeast-2b
+
+iam:
+  withOIDC: true
+
+managedNodeGroups:
+  - name: zgod-worker-nodes
+    instanceType: c7i-flex.large
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 4
+    privateNetworking: true
+    volumeSize: 30
+
+    labels:
+      role: application
+
+    tags:
+      Project: Treak
+      Environment: Dev

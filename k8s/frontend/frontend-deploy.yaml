@@ -1,0 +1,59 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: zanskar-frontend
+  namespace: trilok
+  labels:
+    app: zanskar-frontend
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: zanskar-frontend
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+    metadata:
+      labels:
+        app: zanskar-frontend
+
+    spec:
+      containers:
+        - name: zanskar-frontend
+          image: 427064006710.dkr.ecr.ap-southeast-2.amazonaws.com/treak-app-frontend:latest
+
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10

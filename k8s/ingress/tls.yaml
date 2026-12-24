@@ -1,0 +1,12 @@
+
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: zanskar-tls-config
+  namespace: trilok
+
+data:
+  tls-provider: "aws-acm"
+  tls-termination: "alb"
+  certificate-management: "aws-certificate-manager"

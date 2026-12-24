@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: zanskar-config
+  namespace: trilok
+
+data:
+  # Backend configuration
+  SPRING_PROFILES_ACTIVE: "production"
+  SERVER_PORT: "8080"
+
+  # Frontend configuration
+  NODE_ENV: "production"
+
+  # Application configuration
+  APP_NAME: "Zanskar-Treaking-gear"
