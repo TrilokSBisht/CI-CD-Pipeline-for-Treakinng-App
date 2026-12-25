@@ -6,10 +6,6 @@ metadata:
   region: ap-southeast-2
   version: "1.37"
 
-availabilityZones:
-  - ap-southeast-2a
-  - ap-southeast-2b
-
 vpc:
   id: "vpc-010235b3a07c90b3b"
   subnets:
@@ -40,5 +36,5 @@ managedNodeGroups:
       role: application
 
     tags:
-      Project: Treak
+      Project: Zanskar-Treaking-gear
       Environment: Dev
