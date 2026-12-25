@@ -94,69 +94,73 @@ pipeline {
                   docker push "$FRONTEND_IMAGE:latest"
                 '''
             }
-        }        
+        }      
         stage('Deploy to Amazon EKS') {
             steps {
                 sh '''
-                   set -e
- 
-                   echo "Updating kubeconfig..."
-                   aws eks update-kubeconfig \
-                   --region "$AWS_REGION" \
-                   --name "$EKS_CLUSTER_NAME"
+            set -e
 
-                   echo "Checking EKS cluster..."
-                   kubectl get nodes
+            echo "Updating kubeconfig..."
+            aws eks update-kubeconfig \
+                --region "$AWS_REGION" \
+                --name "$EKS_CLUSTER_NAME"
 
-                   echo "Creating namespace..."
-                   kubectl apply -f k8s/namespace.yaml
+            echo "Checking EKS cluster..."
+            kubectl get nodes
 
-                   echo "Applying ConfigMap..."
-                   kubectl apply -f k8s/config.yaml
+            echo "Creating namespace..."
+            kubectl apply -f k8s/namespace.yaml
 
-                   echo "Deploying backend resources..."
-                   kubectl apply -f k8s/backend/backend-service.yaml
-                   kubectl apply -f k8s/backend/backend-deploy.yaml
-                   kubectl apply -f k8s/backend/backend-hpa.yaml
-                   kubectl apply -f k8s/backend/backend-pdb.yaml
+            echo "Checking required Kubernetes Secret..."
+            kubectl get secret zanskar-treaking-gear-secret \
+                -n "$K8S_NAMESPACE"
 
-                   echo "Deploying frontend resources..."
-                   kubectl apply -f k8s/frontend/frontend-service.yaml
-                   kubectl apply -f k8s/frontend/frontend-deploy.yaml
-                   kubectl apply -f k8s/frontend/frontend-hpa.yaml
-                   kubectl apply -f k8s/frontend/frontend-pdb.yaml
+            echo "Applying ConfigMap..."
+            kubectl apply -f k8s/config.yaml
 
-                   echo "Updating backend image..."
-                   kubectl set image deployment/zanskar-backend \
-                   zanskar-backend="$BACKEND_IMAGE:$BUILD_NUMBER" \
-                   -n "$K8S_NAMESPACE"
+            echo "Deploying backend resources..."
+            kubectl apply -f k8s/backend/backend-service.yaml
+            kubectl apply -f k8s/backend/backend-deploy.yaml
+            kubectl apply -f k8s/backend/backend-hpa.yaml
+            kubectl apply -f k8s/backend/backend-pdb.yaml
 
-                   echo "Updating frontend image..."
-                   kubectl set image deployment/zanskar-frontend \
-                   zanskar-frontend="$FRONTEND_IMAGE:$BUILD_NUMBER" \
-                   -n "$K8S_NAMESPACE"
+            echo "Deploying frontend resources..."
+            kubectl apply -f k8s/frontend/frontend-service.yaml
+            kubectl apply -f k8s/frontend/frontend-deploy.yaml
+            kubectl apply -f k8s/frontend/frontend-hpa.yaml
+            kubectl apply -f k8s/frontend/frontend-pdb.yaml
 
-                   echo "Applying Ingress..."
-                   kubectl apply -f k8s/ingress/ingress.yaml
-  
-                   echo "Waiting for backend rollout..."
-                   kubectl rollout status deployment/zanskar-backend \
-                   -n "$K8S_NAMESPACE" --timeout=300s
+            echo "Updating backend image..."
+            kubectl set image deployment/zanskar-backend \
+                zanskar-backend="$BACKEND_IMAGE:$BUILD_NUMBER" \
+                -n "$K8S_NAMESPACE"
 
-                   echo "Waiting for frontend rollout..."
-                   kubectl rollout status deployment/zanskar-frontend \
-                   -n "$K8S_NAMESPACE" --timeout=300s
+            echo "Updating frontend image..."
+            kubectl set image deployment/zanskar-frontend \
+                zanskar-frontend="$FRONTEND_IMAGE:$BUILD_NUMBER" \
+                -n "$K8S_NAMESPACE"
 
-                   echo "Checking application resources..."
-                   kubectl get pods -n "$K8S_NAMESPACE" -o wide
-                   kubectl get services -n "$K8S_NAMESPACE"
-                   kubectl get hpa -n "$K8S_NAMESPACE"
-                   kubectl get pdb -n "$K8S_NAMESPACE"
+            echo "Applying Ingress..."
+            kubectl apply -f k8s/ingress/ingress.yaml
 
-                  echo "Deployment completed successfully!"
-                  '''
-            }
+            echo "Waiting for backend rollout..."
+            kubectl rollout status deployment/zanskar-backend \
+                -n "$K8S_NAMESPACE" --timeout=300s
+
+            echo "Waiting for frontend rollout..."
+            kubectl rollout status deployment/zanskar-frontend \
+                -n "$K8S_NAMESPACE" --timeout=300s
+
+            echo "Checking application resources..."
+            kubectl get pods -n "$K8S_NAMESPACE" -o wide
+            kubectl get services -n "$K8S_NAMESPACE"
+            kubectl get hpa -n "$K8S_NAMESPACE"
+            kubectl get pdb -n "$K8S_NAMESPACE"
+
+            echo "Deployment completed successfully!"
+        '''
         }
+    }
     }
     post {
        success { echo "Build ${env.BUILD_NUMBER} succeeded" }
