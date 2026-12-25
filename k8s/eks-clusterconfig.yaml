@@ -10,6 +10,20 @@ availabilityZones:
   - ap-southeast-2a
   - ap-southeast-2b
 
+vpc:
+  id: "vpc-010235b3a07c90b3b"
+  subnets:
+    public:
+      ap-southeast-2a:
+        id: "subnet-0edee41d26760ec0e"
+      ap-southeast-2b:
+        id: "subnet-06323822ddfb6d810"
+    private:
+      ap-southeast-2a:
+        id: "subnet-08183b6e7499c6e39"
+      ap-southeast-2b:
+        id: "subnet-06179c72f5072cae2"
+
 iam:
   withOIDC: true
 
