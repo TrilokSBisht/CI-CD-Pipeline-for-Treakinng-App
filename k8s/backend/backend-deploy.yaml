@@ -39,8 +39,6 @@ spec:
           envFrom:
             - configMapRef:
                 name: zanskar-config
-            - secretRef:
-                name: zanskar-treaking-gear-secret
 
           resources:
             requests:
