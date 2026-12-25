@@ -114,10 +114,6 @@ pipeline {
                    echo "Applying ConfigMap..."
                    kubectl apply -f k8s/config.yaml
 
-                   echo "Checking application Secret..."
-                   kubectl get secret zanskar-treaking-gear-secret \
-                   -n "$K8S_NAMESPACE"
-
                    echo "Deploying backend resources..."
                    kubectl apply -f k8s/backend/backend-service.yaml
                    kubectl apply -f k8s/backend/backend-deploy.yaml
