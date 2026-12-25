@@ -1,6 +1,6 @@
 package com.zanskargear.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -41,7 +41,7 @@ class CatalogControllerTest {
 
     @BeforeEach
     void setUp() {
-        CatalogController controller = new CatalogController(jdbcTemplate, new ObjectMapper());
+        CatalogController controller = new CatalogController(jdbcTemplate, JsonMapper.builder().build());
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
