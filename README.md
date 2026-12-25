@@ -73,7 +73,97 @@ Before writing anything, find out:
 - Environment variables it needs (`application.yml`, `.env.example`)
 - Database it needs
 
-### Step 2: Build and test locally
+### Step 2: Write the Dockerfiles, then build and test locally
+
+**`backend/java-spring/Dockerfile`**
+
+```dockerfile
+FROM eclipse-temurin:21-jre-noble
+# Update vulnerable Ubuntu packages
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY backend/java-spring/target/zanskar-gear-backend-1.0.0.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
+**`frontend/Dockerfile`**
+
+```dockerfile
+# Use Node.js 22 Alpine as the build environment
+# Alpine is a lightweight Linux distribution
+FROM node:22-alpine AS build
+# Set working directory inside the container
+WORKDIR /app
+# Copy package.json and package-lock.json
+# These files contain project dependencies
+COPY package*.json ./
+# Install dependencies using the lock file
+# npm ci provides reproducible installations
+RUN npm ci
+# Copy the remaining project source files
+# Includes src, public, index.html and configuration files
+COPY . .
+# Build the React application for production
+# Generates optimized static files inside /app/dist
+RUN npm run build
+
+# Use lightweight Nginx image for production
+FROM nginx:alpine
+# Upgrade vulnerable Alpine packages
+RUN apk upgrade --no-cache
+# Remove the default Nginx welcome page
+RUN rm -rf /usr/share/nginx/html/*
+# Copy custom Nginx configuration
+# Configures website routing and API reverse proxy
+COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+# Copy production build output from Stage 1
+# Place the React website files in Nginx's web directory
+COPY --from=build /app/dist /usr/share/nginx/html
+# Document that Nginx listens on port 80
+EXPOSE 80
+# Start Nginx in the foreground
+# Keeps the container running
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+**`frontend/nginx.conf`**
+
+```nginx
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location /healthz {
+        access_log off;
+        return 200 "ok";
+        add_header Content-Type text/plain;
+    }
+
+    location /api/ {
+        proxy_pass http://zanskar-backend-service.trilok.svc.cluster.local:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript image/svg+xml;
+}
+```
+
+Commands:
 
 ```bash
 git clone https://github.com/TrilokSBisht/CI-CD-Pipeline-for-Treakinng-App.git
@@ -89,6 +179,25 @@ npm run build
 # Images (run from the repo root, after the Maven build)
 docker build -f backend/java-spring/Dockerfile -t backend:local .
 docker build -f frontend/Dockerfile -t frontend:local .
+```
+
+Run the images locally (Maven must be run first, because the backend image copies the JAR):
+
+```bash
+docker run -d --name backend -p 8080:8080 \
+  -e DB_HOST=<db-host> -e DB_NAME=<db-name> \
+  -e DB_USER=<db-user> -e DB_PASSWORD=<db-password> \
+  backend:local
+
+# nginx.conf points to the in-cluster backend name, so map it to your machine
+docker run -d --name frontend -p 8081:80 \
+  --add-host zanskar-backend-service.trilok.svc.cluster.local:host-gateway \
+  frontend:local
+
+curl http://localhost:8080/api/health
+curl http://localhost:8081/api/products
+docker logs backend
+docker rm -f backend frontend
 ```
 
 ### Step 3: Jenkins controller
@@ -323,21 +432,684 @@ Optional keys: `DB_PORT`, `CORS_ALLOWED_ORIGINS`, `RAZORPAY_KEY_ID`, `RAZORPAY_K
 
 > The key names must match `application.yml`. `k8s/secret.yaml` uses `DB_USERNAME` and has no `DB_HOST`, so do not apply it as it is.
 
-### Step 12: Fix the backend health check
+### Step 12: Kubernetes manifests
 
-The Ingress health check path is `/`, which the backend rejects because it requires login, so the ALB marks backend pods unhealthy. Add this to `k8s/backend/backend-service.yaml` under `metadata`, then commit:
+The cluster config is used in Step 9, and the namespace in Step 11.
+
+**`k8s/eks-clusterconfig.yaml`**
 
 ```yaml
-  annotations:
-    alb.ingress.kubernetes.io/healthcheck-path: /api/health
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: zgod-cluster
+  region: ap-southeast-2
+  version: "1.37"
+
+vpc:
+  id: "vpc-010235b3a07c90b3b"
+  subnets:
+    public:
+      ap-southeast-2a:
+        id: "subnet-0edee41d26760ec0e"
+      ap-southeast-2b:
+        id: "subnet-06323822ddfb6d810"
+    private:
+      ap-southeast-2a:
+        id: "subnet-08183b6e7499c6e39"
+      ap-southeast-2b:
+        id: "subnet-06179c72f5072cae2"
+
+iam:
+  withOIDC: true
+
+managedNodeGroups:
+  - name: zgod-worker-nodes
+    instanceType: c7i-flex.large
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 4
+    privateNetworking: true
+    volumeSize: 30
+
+    labels:
+      role: application
+
+    tags:
+      Project: Zanskar-Treaking-gear
+      Environment: Dev
 ```
 
-### Step 13: Run the pipeline
+**`k8s/namespace.yaml`**
+
+```yaml
+apiVersion: v1
+kind: Namespace
+
+metadata:
+  name: trilok
+  labels:
+    app: Zanskar-Treaking-gear
+    environment: production
+    project: Zanskar-Treaking-gear
+  annotations:
+    description: "Namespace for Treak e-commerce application"
+```
+
+**`k8s/config.yaml`**
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: zanskar-config
+  namespace: trilok
+
+data:
+  # Backend configuration
+  SPRING_PROFILES_ACTIVE: "production"
+  SERVER_PORT: "8080"
+
+  # Frontend configuration
+  NODE_ENV: "production"
+
+  # Application configuration
+  APP_NAME: "Zanskar-Treaking-gear"
+```
+
+#### Backend
+
+**`k8s/backend/backend-deploy.yaml`**
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: zanskar-backend
+  namespace: trilok
+  labels:
+    app: zanskar-backend
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: zanskar-backend
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+    metadata:
+      labels:
+        app: zanskar-backend
+
+    spec:
+      containers:
+        - name: zanskar-backend
+          image: 427064006710.dkr.ecr.ap-southeast-2.amazonaws.com/treak-app-backend:latest
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: zanskar-config
+            - secretRef:
+                name: zanskar-treaking-gear-secret
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+```
+
+> The `annotations` block below is a fix that must also be added to the repo file. Without it the ALB checks `/`, which the backend protects with login, and marks the pods unhealthy.
+
+**`k8s/backend/backend-service.yaml`**
+
+```yaml
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: zanskar-backend-service
+  namespace: trilok
+  labels:
+    app: zanskar-backend
+  annotations:
+    alb.ingress.kubernetes.io/healthcheck-path: /api/health
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: zanskar-backend
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
+```
+
+**`k8s/backend/backend-hpa.yaml`**
+
+```yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: zanskar-backend-hpa
+  namespace: trilok
+
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: zanskar-backend
+
+  minReplicas: 2
+  maxReplicas: 5
+
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
+```
+
+**`k8s/backend/backend-pdb.yaml`**
+
+```yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+
+metadata:
+  name: zanskar-backend-pdb
+  namespace: trilok
+
+spec:
+  minAvailable: 1
+
+  selector:
+    matchLabels:
+      app: zanskar-backend
+```
+
+#### Frontend
+
+**`k8s/frontend/frontend-deploy.yaml`**
+
+```yaml
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: zanskar-frontend
+  namespace: trilok
+  labels:
+    app: zanskar-frontend
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: zanskar-frontend
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+    metadata:
+      labels:
+        app: zanskar-frontend
+
+    spec:
+      containers:
+        - name: zanskar-frontend
+          image: 427064006710.dkr.ecr.ap-southeast-2.amazonaws.com/treak-app-frontend:latest
+
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+```
+
+**`k8s/frontend/frontend-service.yaml`**
+
+```yaml
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: zanskar-frontend-service
+  namespace: trilok
+  labels:
+    app: zanskar-frontend
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: zanskar-frontend
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+```
+
+**`k8s/frontend/frontend-hpa.yaml`**
+
+```yaml
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: zanskar-frontend-hpa
+  namespace: trilok
+
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: zanskar-frontend
+
+  minReplicas: 2
+  maxReplicas: 5
+
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
+```
+
+**`k8s/frontend/frontend-pdb.yaml`**
+
+```yaml
+
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+
+metadata:
+  name: zanskar-frontend-pdb
+  namespace: trilok
+
+spec:
+  minAvailable: 1
+
+  selector:
+    matchLabels:
+      app: zanskar-frontend
+```
+
+#### Ingress
+
+**`k8s/ingress/ingress.yaml`**
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: zanskar-ingress
+  namespace: trilok
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /
+
+spec:
+  ingressClassName: alb
+
+  rules:
+    - http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: zanskar-backend-service
+                port:
+                  number: 8080
+
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: zanskar-frontend-service
+                port:
+                  number: 80
+```
+
+#### Deploy by hand (first test, before Jenkins)
+
+Push the images first, because the deployments pull them from ECR.
+
+```bash
+REG=<account-id>.dkr.ecr.ap-southeast-2.amazonaws.com
+aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin $REG
+
+docker tag backend:local  $REG/treak-app-backend:latest
+docker tag frontend:local $REG/treak-app-frontend:latest
+docker push $REG/treak-app-backend:latest
+docker push $REG/treak-app-frontend:latest
+
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/config.yaml
+kubectl apply -f k8s/backend/
+kubectl apply -f k8s/frontend/
+kubectl apply -f k8s/ingress/ingress.yaml
+
+kubectl rollout status deployment/zanskar-backend  -n trilok
+kubectl rollout status deployment/zanskar-frontend -n trilok
+kubectl get pods,svc,ingress -n trilok
+```
+
+### Step 13: Jenkinsfile and pipeline run
 
 1. Update the `environment` block in the `Jenkinsfile` (SonarQube IP, ECR registry, region, cluster, namespace).
 2. Update the account ID in the two deployment YAML files.
+
+   Then commit and push your changes:
+
+```bash
+git add Jenkinsfile k8s/backend k8s/frontend
+git commit -m "Update pipeline and manifests"
+git push origin main
+```
+
 3. **New Item → Pipeline → Pipeline script from SCM → Git**, add the repo URL, branch `main`, script path `Jenkinsfile`.
 4. Click **Build Now**.
+
+**`Jenkinsfile`**
+
+```groovy
+pipeline {
+    agent { label 'docker-k8s-maven' }
+    tools {
+        maven 'maven1'
+    }
+    environment {
+        SONAR_IP = '10.0.0.160'
+        ECR_REGISTRY = '427064006710.dkr.ecr.ap-southeast-2.amazonaws.com'
+        BACKEND_IMAGE = "${ECR_REGISTRY}/treak-app-backend"
+        FRONTEND_IMAGE = "${ECR_REGISTRY}/treak-app-frontend"
+        AWS_REGION = 'ap-southeast-2'
+        EKS_CLUSTER_NAME = 'zgod-cluster'
+        K8S_NAMESPACE = 'trilok'
+    }
+    stages {
+        stage('Resolve Maven Dependencies') {
+            steps {
+                sh 'mvn -B -f backend/java-spring/pom.xml dependency:resolve'
+            }
+        }
+
+        stage('Trivy File Security Scan') {
+            steps {
+                sh 'trivy fs --exit-code 1 --severity HIGH,CRITICAL .'
+            }
+        }
+
+        stage('Build, Test (JUnit 5 + JaCoCo) & SonarQube Analysis') {
+            steps {
+                dir('backend/java-spring') {
+                    withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+                        sh '''
+                            mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar \
+                            -Dsonar.projectKey=Treak-CI-CD-Pipeline \
+                            -Dsonar.host.url="http://${SONAR_IP}:9000" \
+                            -Dsonar.token="${SONAR_TOKEN}" \
+                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml \
+                            -Dsonar.qualitygate.wait=true
+                        '''
+                    }
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'backend/java-spring/target/surefire-reports/*.xml'
+                    archiveArtifacts allowEmptyArchive: true, artifacts: 'backend/java-spring/target/site/jacoco/**'
+                }
+            }
+        }
+        stage ( 'ECR Login' ) {
+            steps {
+                sh 'aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin $ECR_REGISTRY'
+            }
+        }
+        stage('Build Backend Image') {
+            steps {
+                sh '''
+                  docker build --platform linux/amd64 \
+                  -f backend/java-spring/Dockerfile \
+                  -t "$BACKEND_IMAGE:$BUILD_NUMBER" \
+                  -t "$BACKEND_IMAGE:latest" \
+                   .
+                   '''
+            }
+        }
+        stage('Trivy Backend Image Scan') {
+            steps {
+                sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$BACKEND_IMAGE:$BUILD_NUMBER"'
+            }
+        }
+        stage('Build Frontend Image') {
+            steps {
+                sh '''
+                   docker build --platform linux/amd64 \
+                   -f frontend/Dockerfile \
+                   -t "$FRONTEND_IMAGE:$BUILD_NUMBER" \
+                   -t "$FRONTEND_IMAGE:latest" \
+                    .
+                   '''
+            }
+        }
+        stage('Trivy Frontend Image Scan') {
+            steps {
+                sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$FRONTEND_IMAGE:$BUILD_NUMBER"'
+            }
+        }
+        stage('Push Images to ECR') {
+            steps {
+                sh '''
+                  docker push "$BACKEND_IMAGE:$BUILD_NUMBER"
+                  docker push "$BACKEND_IMAGE:latest"
+  
+                  docker push "$FRONTEND_IMAGE:$BUILD_NUMBER"
+                  docker push "$FRONTEND_IMAGE:latest"
+                '''
+            }
+        }      
+        stage('Deploy to Amazon EKS') {
+            steps {
+                sh '''
+            set -e
+
+            echo "Updating kubeconfig..."
+            aws eks update-kubeconfig \
+                --region "$AWS_REGION" \
+                --name "$EKS_CLUSTER_NAME"
+
+            echo "Checking EKS cluster..."
+            kubectl get nodes
+
+            echo "Creating namespace..."
+            kubectl apply -f k8s/namespace.yaml
+
+            echo "Checking required Kubernetes Secret..."
+            kubectl get secret zanskar-treaking-gear-secret \
+                -n "$K8S_NAMESPACE"
+
+            echo "Applying ConfigMap..."
+            kubectl apply -f k8s/config.yaml
+
+            echo "Deploying backend resources..."
+            kubectl apply -f k8s/backend/backend-service.yaml
+            kubectl apply -f k8s/backend/backend-deploy.yaml
+            kubectl apply -f k8s/backend/backend-hpa.yaml
+            kubectl apply -f k8s/backend/backend-pdb.yaml
+
+            echo "Deploying frontend resources..."
+            kubectl apply -f k8s/frontend/frontend-service.yaml
+            kubectl apply -f k8s/frontend/frontend-deploy.yaml
+            kubectl apply -f k8s/frontend/frontend-hpa.yaml
+            kubectl apply -f k8s/frontend/frontend-pdb.yaml
+
+            echo "Updating backend image..."
+            kubectl set image deployment/zanskar-backend \
+                zanskar-backend="$BACKEND_IMAGE:$BUILD_NUMBER" \
+                -n "$K8S_NAMESPACE"
+
+            echo "Updating frontend image..."
+            kubectl set image deployment/zanskar-frontend \
+                zanskar-frontend="$FRONTEND_IMAGE:$BUILD_NUMBER" \
+                -n "$K8S_NAMESPACE"
+
+            echo "Applying Ingress..."
+            kubectl apply -f k8s/ingress/ingress.yaml
+
+            echo "Waiting for backend rollout..."
+            kubectl rollout status deployment/zanskar-backend \
+                -n "$K8S_NAMESPACE" --timeout=300s
+
+            echo "Waiting for frontend rollout..."
+            kubectl rollout status deployment/zanskar-frontend \
+                -n "$K8S_NAMESPACE" --timeout=300s
+
+            echo "Checking application resources..."
+            kubectl get pods -n "$K8S_NAMESPACE" -o wide
+            kubectl get services -n "$K8S_NAMESPACE"
+            kubectl get hpa -n "$K8S_NAMESPACE"
+            kubectl get pdb -n "$K8S_NAMESPACE"
+
+            echo "Deployment completed successfully!"
+        '''
+        }
+    }
+    }
+    post {
+       success { echo "Build ${env.BUILD_NUMBER} succeeded" }
+       failure { echo "Build ${env.BUILD_NUMBER} failed" }
+       always  { echo "Build ${env.BUILD_NUMBER} finished" }
+    }
+}
+```
+
+What each stage does:
 
 | Stage | Main command | Fails when |
 |---|---|---|
