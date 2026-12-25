@@ -1,7 +1,7 @@
 package com.zanskargear.controller;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
@@ -25,9 +25,9 @@ public class CatalogController {
     );
 
     private final JdbcTemplate jdbc;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
 
-    public CatalogController(JdbcTemplate jdbc, ObjectMapper objectMapper) {
+    public CatalogController(JdbcTemplate jdbc, JsonMapper objectMapper) {
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
     }
